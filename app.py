@@ -14,8 +14,23 @@ def carregar_tarefas():
     if not os.path.exists(ARQUIVO):
         return []
 
-    with open(ARQUIVO, "r", encoding="utf-8") as arquivo:
-        return json.load(arquivo)
+    try:
+        with open(ARQUIVO, "r", encoding="utf-8") as arquivo:
+            conteudo = arquivo.read().strip()
+
+            if not conteudo:
+                return []
+
+            tarefas = json.loads(conteudo)
+
+            if isinstance(tarefas, list):
+                return tarefas
+
+            return []
+
+    except json.JSONDecodeError:
+        return []
+
 
 
 # Função para salvar as tarefas
