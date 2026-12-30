@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow - Gerenciador de Tarefas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .descricao {
+            text-align: center;
+            color: #64748b;
+        }
+
+        form {
+            margin-bottom: 15px;
+        }
+
+        input, select, button {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin: 4px;
+        }
+
+        input[type="text"] {
+            width: 45%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .tarefa {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .tarefa h3 {
+            margin-top: 0;
+        }
+
+        .editar {
+            background: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        .excluir {
+            background: #dc2626;
+        }
+
+        .excluir:hover {
+            background: #b91c1c;
+        }
+
+        .vazio {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>TaskFlow</h1>
+
+    <p class="descricao">
+        Sistema de gerenciamento de tarefas
+    </p>
+
+    <h2>Cadastrar nova tarefa</h2>
+
+    <form action="/adicionar" method="POST">
+
+        <input
+            type="text"
+            name="titulo"
+            placeholder="Digite o nome da tarefa"
+            required
+        >
+
+        <select name="prioridade">
+            <option value="Baixa">Baixa</option>
+            <option value="Média" selected>Média</option>
+            <option value="Alta">Alta</option>
+        </select>
+
+        <button type="submit">Adicionar tarefa</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Minhas tarefas</h2>
+
+    <h3>Filtrar por prioridade</h3>
+
+    <form action="/" method="GET">
+
+        <select name="prioridade">
+            <option value="">Todas as prioridades</option>
+            <option value="Baixa">Baixa</option>
+            <option value="Média">Média</option>
+            <option value="Alta">Alta</option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+
+        <a href="/">Limpar filtro</a>
+
+    </form>
+
+    {% if tarefas %}
+
+        {% for tarefa in tarefas %}
+
+            <div class="tarefa">
+
+                <h3>{{ tarefa.titulo }}</h3>
+
+                <p>
+                    Prioridade: <strong>{{ tarefa.prioridade }}</strong>
+                </p>
+
+                <p>
+                    Status: <strong>{{ tarefa.status }}</strong>
+                </p>
+
+                <div class="editar">
+
+                    <h4>Editar tarefa</h4>
+
+                    <form
+                        action="/editar/{{ tarefa.id }}"
+                        method="POST"
+                    >
+
+                        <input
+                            type="text"
+                            name="titulo"
+                            value="{{ tarefa.titulo }}"
+                            required
+                        >
+
+                        <select name="prioridade">
+                            <option value="Baixa"
+                                {% if tarefa.prioridade == "Baixa" %}selected{% endif %}>
+                                Baixa
+                            </option>
+
+                            <option value="Média"
+                                {% if tarefa.prioridade == "Média" %}selected{% endif %}>
+                                Média
+                            </option>
+
+                            <option value="Alta"
+                                {% if tarefa.prioridade == "Alta" %}selected{% endif %}>
+                                Alta
+                            </option>
+                        </select>
+
+                        <select name="status">
+                            <option value="Pendente"
+                                {% if tarefa.status == "Pendente" %}selected{% endif %}>
+                                Pendente
+                            </option>
+
+                            <option value="Em andamento"
+                                {% if tarefa.status == "Em andamento" %}selected{% endif %}>
+                                Em andamento
+                            </option>
+
+                            <option value="Concluída"
+                                {% if tarefa.status == "Concluída" %}selected{% endif %}>
+                                Concluída
+                            </option>
+                        </select>
+
+                        <button type="submit">Salvar alterações</button>
+
+                    </form>
+
+                </div>
+
+                <form
+                    action="/excluir/{{ tarefa.id }}"
+                    method="POST"
+                    onsubmit="return confirm('Deseja excluir esta tarefa?')"
+                >
+
+                    <button class="excluir" type="submit">
+                        Excluir tarefa
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="vazio">
+            Nenhuma tarefa encontrada.
+        </p>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

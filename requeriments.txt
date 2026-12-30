@@ -1,0 +1,4 @@
+os modulos essenciais para o funcionamento do aplicativo são:
+
+pytest
+flask
